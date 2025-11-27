@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz Metode MOORA — Dapa Peretas Bro</title>
+  <style>
+    :root{
+      --bg:#071426; --card:#0b2233; --muted:#9fb4c8;
+      --accent:#7c3aed; --success:#16a34a; --danger:#ef4444;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{background:linear-gradient(180deg,var(--bg) 0%, #03121b 100%); color:#e6eef8; margin:0; padding:28px; min-height:100vh}
+    .wrap{max-width:920px;margin:0 auto}
+    header{display:flex;flex-direction:row;gap:12px;align-items:center;margin-bottom:18px}
+    header h1{font-size:20px;margin:0}
+    header p{margin:0;color:var(--muted)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px; padding:18px; box-shadow: 0 6px 20px rgba(2,6,23,0.6); margin-bottom:14px}
+    .question{padding:12px;border-radius:10px;background:var(--glass); margin-bottom:12px;border:1px solid rgba(255,255,255,0.02)}
+    .q-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .choices{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+    .choice{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;cursor:pointer;border:1px solid rgba(255,255,255,0.02)}
+    .choice input{cursor:pointer}
+    .short-input{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;background:var(--accent);color:white;font-weight:700}
+    .btn.secondary{background:#263449}
+    .result{margin-top:12px;padding:12px;border-radius:10px}
+    .badge{display:inline-block;padding:6px 8px;border-radius:999px;font-weight:700}
+    .correct{background:rgba(22,163,74,0.12);color:var(--success);border:1px solid rgba(22,163,74,0.16)}
+    .wrong{background:rgba(239,68,68,0.08);color:var(--danger);border:1px solid rgba(239,68,68,0.12)}
+    .small-muted{color:var(--muted);font-size:13px}
+    .answer-correct{font-weight:700;color:var(--success)}
+    .answer-wrong{font-weight:700;color:var(--danger)}
+    footer{margin-top:20px;color:var(--muted);font-size:13px}
+    @media (max-width:700px){
+      body{padding:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="flex:1">
+        <h1>Quiz: Metode MOORA</h1>
+        <p class="small-muted">20 soal pilihan ganda — cek otomatis benar/salah & skor. Buat dapa peretas bro 🔥</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+        <div class="small-muted">Soal: <strong>20</strong></div>
+        <div class="small-muted">Tiap soal: <strong>1 pt</strong></div>
+      </div>
+    </header>
+
+    <main id="quizContainer"></main>
+
+    <div style="display:flex;gap:10px;align-items:center;margin-top:8px">
+      <button id="submitBtn" class="btn">Submit Jawaban</button>
+      <button id="resetBtn" class="btn secondary">Reset</button>
+      <div id="scoreBox" style="margin-left:auto"></div>
+    </div>
+
+    <footer>
+      <p class="small-muted">Mau disaranin jawaban & penjelasan per soal? Bilang aja, gua tambahin.</p>
+    </footer>
+  </div>
+
+<script>
+/* QUIZ DATA: 20 soal tentang Metode MOORA (pilihan ganda)
+   jawaban benar memakai id: 'a'/'b'/'c'/'d'
+*/
+const quizData = [
+  { id:1, question:"Apa kepanjangan dari MOORA?", choices:[
+      {id:'a', text:'Multi-Objective Optimization by Ratio Analysis'},
+      {id:'b', text:'Multi-Option Operational Risk Analysis'},
+      {id:'c', text:'Multi-Oriented Objective Ranking Approach'},
+      {id:'d', text:'Multi Operational Option Ratio Algorithm'}
+    ], correct:'a' },
+
+  { id:2, question:"Metode MOORA digunakan untuk…", choices:[
+      {id:'a', text:'Meramal cuaca'},
+      {id:'b', text:'Mengambil keputusan multi-kriteria'},
+      {id:'c', text:'Menghitung persamaan matematika'},
+      {id:'d', text:'Mengukur risiko finansial'}
+    ], correct:'b' },
+
+  { id:3, question:"Langkah pertama dalam MOORA adalah…", choices:[
+      {id:'a', text:'Optimasi bobot'},
+      {id:'b', text:'Normalisasi matriks keputusan'},
+      {id:'c', text:'Menentukan alternatif terbaik'},
+      {id:'d', text:'Membuat grafik keputusan'}
+    ], correct:'b' },
+
+  { id:4, question:"MOORA termasuk metode…", choices:[
+      {id:'a', text:'Single-criteria'},
+      {id:'b', text:'Multi-criteria decision making (MCDM)'},
+      {id:'c', text:'Linear regression'},
+      {id:'d', text:'Clustering'}
+    ], correct:'b' },
+
+  { id:5, question:"Dalam MOORA, normalisasi dilakukan dengan cara…", choices:[
+      {id:'a', text:'Dibagi jumlah data'},
+      {id:'b', text:'Dibagi akar jumlah kuadrat setiap kolom'},
+      {id:'c', text:'Dikalikan bobot'},
+      {id:'d', text:'Dikurangi nilai minimum'}
+    ], correct:'b' },
+
+  { id:6, question:"Kriteria benefit adalah kriteria yang…", choices:[
+      {id:'a', text:'Nilainya makin kecil makin bagus'},
+      {id:'b', text:'Tidak punya pengaruh'},
+      {id:'c', text:'Nilainya makin besar makin bagus'},
+      {id:'d', text:'Tidak digunakan'}
+    ], correct:'c' },
+
+  { id:7, question:"Kriteria cost adalah kriteria yang…", choices:[
+      {id:'a', text:'Nilainya makin besar makin bagus'},
+      {id:'b', text:'Nilainya makin kecil makin bagus'},
+      {id:'c', text:'Tidak mempengaruhi keputusan'},
+      {id:'d', text:'Selalu mendapat bobot 0'}
+    ], correct:'b' },
+
+  { id:8, question:"Pada perhitungan MOORA, nilai akhir alternatif diperoleh dari…", choices:[
+      {id:'a', text:'Benefit + Cost'},
+      {id:'b', text:'Benefit − Cost'},
+      {id:'c', text:'Benefit × Cost'},
+      {id:'d', text:'Benefit / Cost'}
+    ], correct:'b' },
+
+  { id:9, question:"Alternatif terbaik dalam MOORA adalah…", choices:[
+      {id:'a', text:'Nilai terendah'},
+      {id:'b', text:'Nilai tertinggi'},
+      {id:'c', text:'Nilai rata-rata'},
+      {id:'d', text:'Nilai nol'}
+    ], correct:'b' },
+
+  { id:10, question:"Bobot dalam MOORA digunakan untuk…", choices:[
+      {id:'a', text:'Mengacak nilai'},
+      {id:'b', text:'Menambah jumlah kriteria'},
+      {id:'c', text:'Menentukan tingkat kepentingan kriteria'},
+      {id:'d', text:'Menghapus data tidak valid'}
+    ], correct:'c' },
+
+  { id:11, question:"Jika sebuah kriteria adalah cost, maka setelah normalisasi nilainya…", choices:[
+      {id:'a', text:'Dikalikan −1'},
+      {id:'b', text:'Tetap'},
+      {id:'c', text:'Diubah menjadi 0'},
+      {id:'d', text:'Dibagi 10'}
+    ], correct:'a' },
+
+  { id:12, question:"Contoh kriteria benefit dalam MOORA adalah…", choices:[
+      {id:'a', text:'Harga'},
+      {id:'b', text:'Biaya operasional'},
+      {id:'c', text:'Kualitas produk'},
+      {id:'d', text:'Konsumsi bahan bakar'}
+    ], correct:'c' },
+
+  { id:13, question:"Contoh kriteria cost adalah…", choices:[
+      {id:'a', text:'Nilai ujian'},
+      {id:'b', text:'Pengalaman kerja'},
+      {id:'c', text:'Bobot nilai'},
+      {id:'d', text:'Harga produk'}
+    ], correct:'d' },
+
+  { id:14, question:"Normalisasi MOORA menggunakan rumus…", choices:[
+      {id:'a', text:'Xi / √(Σ Xi²)'},
+      {id:'b', text:'Xi − min'},
+      {id:'c', text:'Xi / max'},
+      {id:'d', text:'Xi × bobot'}
+    ], correct:'a' },
+
+  { id:15, question:"Semakin besar bobot sebuah kriteria berarti…", choices:[
+      {id:'a', text:'Kriterianya tidak penting'},
+      {id:'b', text:'Kriterianya lebih penting'},
+      {id:'c', text:'Alternatifnya lebih sedikit'},
+      {id:'d', text:'Normalisasi gagal'}
+    ], correct:'b' },
+
+  { id:16, question:"Hasil akhir MOORA biasanya ditampilkan dalam bentuk…", choices:[
+      {id:'a', text:'Gambar'},
+      {id:'b', text:'Tabel'},
+      {id:'c', text:'Audio'},
+      {id:'d', text:'Video'}
+    ], correct:'b' },
+
+  { id:17, question:"Jika nilai akhir MOORA negatif, artinya…", choices:[
+      {id:'a', text:'Cost lebih besar daripada benefit'},
+      {id:'b', text:'Benefit lebih besar daripada cost'},
+      {id:'c', text:'Semua nilai salah'},
+      {id:'d', text:'Bobot tidak sesuai'}
+    ], correct:'a' },
+
+  { id:18, question:"MOORA cocok dipakai untuk…", choices:[
+      {id:'a', text:'Menentukan juara lomba'},
+      {id:'b', text:'Menentukan alternatif terbaik berdasarkan beberapa kriteria'},
+      {id:'c', text:'Menghitung bilangan pecahan'},
+      {id:'d', text:'Mengisi survei'}
+    ], correct:'b' },
+
+  { id:19, question:"MOORA sering dipakai pada sistem…", choices:[
+      {id:'a', text:'Presensi'},
+      {id:'b', text:'SPK (Sistem Pendukung Keputusan)'},
+      {id:'c', text:'IoT'},
+      {id:'d', text:'Game'}
+    ], correct:'b' },
+
+  { id:20, question:"Setelah semua nilai dihitung, langkah terakhir MOORA adalah…", choices:[
+      {id:'a', text:'Menghapus data'},
+      {id:'b', text:'Meranking alternatif'},
+      {id:'c', text:'Mengulang perhitungan'},
+      {id:'d', text:'Menambah kriteria baru'}
+    ], correct:'b' }
+];
+
+// RENDER UI
+const container = document.getElementById('quizContainer');
+const submitBtn = document.getElementById('submitBtn');
+const resetBtn = document.getElementById('resetBtn');
+const scoreBox = document.getElementById('scoreBox');
+
+function createQuizUI(){
+  container.innerHTML = '';
+  quizData.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card question';
+    card.id = `q-${q.id}`;
+
+    const head = document.createElement('div');
+    head.className = 'q-head';
+    head.innerHTML = `<div><strong>Soal ${idx+1}.</strong> <span style="margin-left:8px">${q.question}</span></div>
+                      <div class="small-muted">1 pt</div>`;
+    card.appendChild(head);
+
+    const choicesWrap = document.createElement('div');
+    choicesWrap.className = 'choices';
+    q.choices.forEach(ch => {
+      const label = document.createElement('label');
+      label.className = 'choice';
+      label.htmlFor = `q${q.id}-${ch.id}`;
+      label.innerHTML = `<input type="radio" name="answer-${q.id}" id="q${q.id}-${ch.id}" value="${ch.id}"> <span>${ch.text}</span>`;
+      label.addEventListener('click', () => {
+        const inp = label.querySelector('input');
+        if(inp) inp.checked = true;
+      });
+      choicesWrap.appendChild(label);
+    });
+
+    const feedback = document.createElement('div');
+    feedback.id = `feedback-${q.id}`;
+    feedback.style.marginTop = '10px';
+
+    card.appendChild(choicesWrap);
+    card.appendChild(feedback);
+    container.appendChild(card);
+  });
+  scoreBox.innerHTML = '';
+}
+
+function gradeQuiz(){
+  let total = quizData.length;
+  let earned = 0;
+  const details = [];
+
+  quizData.forEach(q => {
+    const sel = document.querySelector(`input[name="answer-${q.id}"]:checked`);
+    const given = sel ? sel.value : '';
+    const isCorrect = given === q.correct;
+    if(isCorrect) earned++;
+    details.push({id:q.id, isCorrect, given});
+  });
+
+  // show per-question feedback
+  details.forEach(d => {
+    const fb = document.getElementById(`feedback-${d.id}`);
+    const qobj = quizData.find(x => x.id === d.id);
+    fb.innerHTML = '';
+    if(d.isCorrect){
+      const el = document.createElement('div');
+      el.className = 'result correct';
+      el.innerHTML = `<span class="badge correct">BENAR</span> <span style="margin-left:8px">+1 pt</span>`;
+      fb.appendChild(el);
+    } else {
+      const el = document.createElement('div');
+      el.className = 'result wrong';
+      // find correct text
+      const correctChoice = qobj.choices.find(c => c.id === qobj.correct);
+      const correctText = correctChoice ? correctChoice.text : '(tidak tersedia)';
+      el.innerHTML = `<span class="badge wrong">SALAH</span> <span style="margin-left:8px">Jawaban benar: <span class="answer-correct">${correctText}</span></span>`;
+      fb.appendChild(el);
+    }
+    const sub = document.createElement('div');
+    sub.className = 'small-muted';
+    const q = quizData.find(x => x.id === d.id);
+    const givenText = d.given ? (q.choices.find(c=>c.id===d.given)?.text ?? d.given) : 'Belum menjawab';
+    sub.style.marginTop = '8px';
+    sub.textContent = `Jawabanmu: ${givenText}`;
+    fb.appendChild(sub);
+  });
+
+  // show summary score
+  const pct = Math.round((earned/total)*100);
+  scoreBox.innerHTML = `<div class="card" style="padding:10px 12px;border-radius:10px"><strong>Skor: ${earned} / ${total}</strong><div class="small-muted" style="margin-top:6px">Persentase: ${pct}%</div></div>`;
+  // scroll to score
+  scoreBox.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+// initial render
+createQuizUI();
+
+submitBtn.addEventListener('click', () => {
+  gradeQuiz();
+});
+
+resetBtn.addEventListener('click', () => {
+  createQuizUI();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+</body>
+</html>
